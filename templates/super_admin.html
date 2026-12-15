@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block content %}
+<h2>Super Admin · Organization Accounts</h2>
+<p>Privacy boundary: this account can manage organization accounts only. It cannot access company sales, purchases, inventory, customers, expenses, profit, or reports.</p>
+<section class="card">
+<h3>Create organization and owner</h3>
+<form method="post" action="{{url_for('super_admin_create_org')}}">
+<input type="hidden" name="csrf" value="{{session.csrf}}">
+<label>Organization name</label><input name="business" required>
+<label>Owner name</label><input name="name" required>
+<label>Owner email</label><input type="email" name="email" required>
+<label>Owner temporary password (minimum 16 characters; the owner must change it at first sign-in)</label><input type="password" name="password" minlength="16" required>
+<button type="submit">Create organization</button>
+</form></section>
+<section class="card"><h3>Registered organizations ({{organizations|length}})</h3>
+<div class="table-wrap"><table><thead><tr><th>Account ID</th><th>Organization</th><th>Owner Email</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody>
+{% for o in organizations %}<tr><td>{{o.id}}</td><td>{{o.name}}</td><td>{{o.owner_email or '—'}}</td><td>{{o.status}}</td><td>{{o.created_at}}</td><td><form method="post" action="{{url_for('super_admin_org_status',oid=o.id)}}"><input type="hidden" name="csrf" value="{{session.csrf}}"><input type="hidden" name="status" value="{{'suspended' if o.status=='active' else 'active'}}"><button type="submit">{{'Suspend' if o.status=='active' else 'Activate'}}</button></form><form method="post" action="{{url_for('super_admin_reset',oid=o.id)}}"><input type="hidden" name="csrf" value="{{session.csrf}}"><input type="password" name="password" minlength="16" required placeholder="Owner temporary password (16+ characters)"><button>Reset owner password</button></form></td></tr>{% else %}<tr><td colspan="6">No organizations yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

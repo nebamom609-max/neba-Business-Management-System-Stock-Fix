@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<section class="auth card"><h1>{% if mode=='login' %}ወደ መለያዎ ይግቡ{% else %}አዲስ መለያ ይፍጠሩ{% endif %}</h1><form method="post" class="form"><input type="hidden" name="csrf" value="{{session.csrf}}">
+{% if mode=='register' %}<label>ሙሉ ስም<input name="name" required></label><label>የንግድ ስም<input name="business" required></label>{% endif %}
+<label>Email<input type="email" name="email" required></label><label>Password<input type="password" name="password" minlength="8" required></label><button>{% if mode=='login' %}ግባ{% else %}መለያ ፍጠር{% endif %}</button></form>
+</section>{% endblock %}

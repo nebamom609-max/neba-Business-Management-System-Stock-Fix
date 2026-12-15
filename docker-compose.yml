@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: business_saas
+      POSTGRES_USER: business_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U business_app -d business_saas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql://business_app:${POSTGRES_PASSWORD}@db:5432/business_saas
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      # Set HTTPS=1 (and TRUST_PROXY=1) in .env once a TLS reverse proxy is in front;
+      # with plain http://host:8000 secure cookies are rejected and login fails.
+      HTTPS: "${HTTPS:-0}"
+      TRUST_PROXY: "${TRUST_PROXY:-0}"
+      DB_POOL_MAX: "20"
+      PGSSLMODE: "disable"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:
